@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chi tiết sản phẩm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        /* 顶部导航 */
+        .top-nav {
+            background: #fff;
+            border-bottom: 2px solid #ff6600;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ff6600;
+        }
+
+        /* 面包屑导航 */
+        .breadcrumb {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .breadcrumb a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: #ff6600;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 商品信息区 */
+        .product-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        /* 图片展示区 */
+        .image-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .main-image {
+            position: relative;
+            aspect-ratio: 1;
+            background: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .control-buttons {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: rgba(255,255,255,0.9);
+            border: 1px solid #ddd;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #ff6600;
+            color: white;
+            border-color: #ff6600;
+        }
+
+        /* 缩略图 */
+        .thumbnails {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .thumbnail:hover {
+            border-color: #ff6600;
+        }
+
+        .thumbnail.active {
+            border-color: #ff6600;
+            box-shadow: 0 0 10px rgba(255,102,0,0.3);
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #ff6600;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* 商品信息 */
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .product-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .price-section {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #ffcc99;
+        }
+
+        .price {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff6600;
+        }
+
+        .price-unit {
+            font-size: 14px;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background: #fff;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* 规格选择 */
+        .spec-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .spec-label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .spec-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .spec-btn {
+            padding: 8px 20px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .spec-btn:hover {
+            border-color: #ff6600;
+        }
+
+        .spec-btn.active {
+            background: #ff6600;
+            color: #fff;
+            border-color: #ff6600;
+        }
+
+        /* 数量选择 */
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            border-color: #ff6600;
+            color: #ff6600;
+        }
+
+        .qty-input {
+            width: 80px;
+            height: 40px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            padding: 15px 30px;
+            background: #ff6600;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #ff5500;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,102,0,0.3);
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 15px 30px;
+            background: #fff;
+            color: #333;
+            border: 2px solid #ff6600;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #ff6600;
+            color: #fff;
+        }
+
+        /* 信任标识 */
+        .trust-badges {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #666;
+            flex-wrap: wrap;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trust-dot {
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 产品参数 */
+        .parameters-section {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .parameters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .parameter-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .parameter-label {
+            color: #666;
+        }
+
+        .parameter-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* 详情页 */
+        .detail-section {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .detail-image {
+            width: 100%;
+            max-width: 100%;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            margin-top: 20px;
+        }
+
+        /* 图片上传 */
+        .upload-section {
+            margin-top: 20px;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #f5f5f5;
+            color: #666;
+            border: 2px dashed #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            border-color: #ff6600;
+            color: #ff6600;
+        }
+
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            background: #fff;
+            margin-top: 40px;
+            color: #666;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .product-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .trust-badges {
+                font-size: 12px;
+            }
+
+            .parameters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <div class="logo">Licha.com</div>
+            <div class="nav-links">
+                <a href="#">Tất cả các danh mục</a>
+                <a href="#">Tìm nhà máy</a>
+                <a href="#">Truy xuất đơn hàng</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 面包屑导航（修复嵌套a标签错误） -->
+    <div class="breadcrumb">
+        <a href="#">Tất cả các danh mục</a> /
+        <a href="#">Xe nâng điện</a> /
+        <span>Chi tiết sản phẩm</span>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 商品信息区 -->
+        <div class="product-section">
+            <!-- 左侧图片区 -->
+            <div class="image-gallery">
+                <div class="main-image">
+                    <img id="mainImage" src="https://picui.ogmua.cn/s1/2026/03/10/69af04bd1f912.webp" alt="Hình ảnh chính sản phẩm">
+                    <div class="control-buttons">
+                        <button class="control-btn" id="autoPlayBtn" title="Tự động phát/Tạm dừng">▶</button>
+                        <button class="control-btn" title="Yêu thích">♡</button>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 25%"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">1/4</span>
+                </div>
+
+                <div class="thumbnails" id="thumbnails">
+                    <div class="thumbnail active" data-index="0">
+                        <img src="https://picui.ogmua.cn/s1/2026/03/10/69af04bd1f912.webp" alt="Hình thu nhỏ 1">
+                    </div>
+                    <div class="thumbnail" data-index="1">
+                        <img src="https://picui.ogmua.cn/s1/2026/03/10/69af04bd3e0d5.webp" alt="Hình thu nhỏ 2">
+                    </div>
+                    <div class="thumbnail" data-index="2">
+                        <img src="https://picui.ogmua.cn/s1/2026/03/10/69af04bd55441.webp" alt="Hình thu nhỏ 3">
+                    </div>
+                    <div class="thumbnail" data-index="3">
+                        <img src="https://picui.ogmua.cn/s1/2026/03/10/69af04bd94a6b.webp" alt="Hình thu nhỏ 4">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧信息区 -->
+            <div class="product-info">
+                <h1 class="product-title">Xe nâng F35</h1>
+
+                <div class="price-section">
+                    <div>
+                        <span class="price">¥13,745.80</span>
+                        <span class="price-unit">/ Đài</span>
+                    </div>
+                    <div class="badges">
+                        <span class="badge">Số lượng đặt hàng tối thiểu: 1 chiếc</span>
+                        <span class="badge">Giao hàng miễn phí</span>
+                        <span class="badge">Hỗ trợ tùy chỉnh</span>
+                    </div>
+                </div>
+
+                <div class="spec-group">
+                    <div class="spec-label">Khả năng chịu tải</div>
+                    <div class="spec-options">
+                        <button class="spec-btn active">1,5 tấn</button>
+                        <button class="spec-btn">2 tấn</button>
+                        <button class="spec-btn">2.5 tấn</button>
+                        <button class="spec-btn">3 tấn</button>
+                    </div>
+                </div>
+
+                <div class="spec-group">
+                    <div class="spec-label">Tăng chiều cao</div>
+                    <div class="spec-options">
+                        <button class="spec-btn active">3 gạo</button>
+                        <button class="spec-btn">4.5 gạo</button>
+                        <button class="spec-btn">6 gạo</button>
+                    </div>
+                </div>
+
+                <div class="spec-group">
+                    <div class="spec-label">Số lượng</div>
+                    <div class="quantity-selector">
+                        <button class="qty-btn" id="decreaseBtn">−</button>
+                        <input type="number" class="qty-input" id="qtyInput" value="1" min="1">
+                        <button class="qty-btn" id="increaseBtn">+</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-primary">Đặt hàng ngay</button>
+                    <button class="btn-secondary">Liên hệ nhà cung cấp</button>
+                </div>
+
+                <div class="trust-badges">
+                    <div class="trust-item">
+                        <div class="trust-dot"></div>
+                        <span>Nhà cung cấp đã được xác minh</span>
+                    </div>
+                    <span>•</span>
+                    <span>Bảo đảm giao dịch</span>
+                    <span>•</span>
+                    <span>Thanh toán an toàn</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品参数 -->
+        <div class="parameters-section">
+            <h2 class="section-title">Thông số sản phẩm</h2>
+            <div class="parameters-grid">
+                <div class="parameter-item">
+                    <span class="parameter-label">toàn chiều dài</span>
+                    <span class="parameter-value">2400mm</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">toàn chiều rộng</span>
+                    <span class="parameter-value">920mm</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Tốc độ di chuyển</span>
+                    <span class="parameter-value">17 km/h</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Khả năng chịu tải</span>
+                    <span class="parameter-value">1.5-3 tấn</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Loại ổ đĩa</span>
+                    <span class="parameter-value">điện</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Loại càng nâng</span>
+                    <span class="parameter-value">tiêu chuẩn</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Chất liệu lốp</span>
+                    <span class="parameter-value">Lốp đặc</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Các tình huống áp dụng</span>
+                    <span class="parameter-value">Nhiệt độ cao, lạnh, nhiều bụi</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Kích thước bao bì</span>
+                    <span class="parameter-value">2400*920*2100mm</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Trọng lượng</span>
+                    <span class="parameter-value">800kg</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">Thời gian giao hàng</span>
+                    <span class="parameter-value">7-15 trời</span>
+                </div>
+                <div class="parameter-item">
+                    <span class="parameter-label">chứng nhận</span>
+                    <span class="parameter-value">CE, ISO, EPA</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品详情（替换本地图片为网络占位图） -->
+        <div class="detail-section">
+            <h2 class="section-title">Chi tiết sản phẩm</h2>
+            <img src="https://picui.ogmua.cn/s1/2026/03/10/69af04bd1f912.webp" alt="Hình ảnh chi tiết sản phẩm" class="detail-image">
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>&copy; Trang chi tiết sản phẩm 2025. Đã bảo lưu mọi quyền.</p>
+    </footer>
+
+    <script>
+        // 图片轮播功能
+        const mainImages = [
+            'https://picui.ogmua.cn/s1/2026/03/10/69af04bd1f912.webp',
+            'https://picui.ogmua.cn/s1/2026/03/10/69af04bd3e0d5.webp',
+            'https://picui.ogmua.cn/s1/2026/03/10/69af04bd55441.webp',
+            'https://picui.ogmua.cn/s1/2026/03/10/69af04bd94a6b.webp'
+        ];
+
+        let currentIndex = 0;
+        let isAutoPlay = true;
+        let autoPlayInterval;
+
+        const mainImage = document.getElementById('mainImage');
+        const thumbnails = document.querySelectorAll('.thumbnail');
+        const autoPlayBtn = document.getElementById('autoPlayBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
+        // 更新主图
+        function updateMainImage(index) {
+            currentIndex = index;
+            mainImage.src = mainImages[index];
+            
+            // 更新缩略图状态
+            thumbnails.forEach((thumb, i) => {
+                thumb.classList.toggle('active', i === index);
+            });
+
+            // 更新进度条
+            const progress = ((index + 1) / mainImages.length) * 100;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = (index + 1) + '/' + mainImages.length;
+        }
+
+        // 缩略图点击事件
+        thumbnails.forEach((thumbnail, index) => {
+            thumbnail.addEventListener('click', () => {
+                updateMainImage(index);
+                stopAutoPlay();
+            });
+        });
+
+        // 自动播放
+        function startAutoPlay() {
+            autoPlayInterval = setInterval(() => {
+                let nextIndex = (currentIndex + 1) % mainImages.length;
+                updateMainImage(nextIndex);
+            }, 2000);
+            isAutoPlay = true;
+            autoPlayBtn.textContent = '❚❚';
+        }
+
+        function stopAutoPlay() {
+            clearInterval(autoPlayInterval);
+            isAutoPlay = false;
+            autoPlayBtn.textContent = '▶';
+        }
+
+        autoPlayBtn.addEventListener('click', () => {
+            if (isAutoPlay) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        });
+
+        // 数量选择
+        const qtyInput = document.getElementById('qtyInput');
+        const decreaseBtn = document.getElementById('decreaseBtn');
+        const increaseBtn = document.getElementById('increaseBtn');
+
+        decreaseBtn.addEventListener('click', () => {
+            let value = parseInt(qtyInput.value);
+            if (value > 1) {
+                qtyInput.value = value - 1;
+            }
+        });
+
+        increaseBtn.addEventListener('click', () => {
+            let value = parseInt(qtyInput.value);
+            qtyInput.value = value + 1;
+        });
+
+        // 规格选择
+        const specBtns = document.querySelectorAll('.spec-btn');
+        specBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除同组按钮的 active 类
+                const group = this.parentElement;
+                group.querySelectorAll('.spec-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                // 添加当前按钮的 active 类
+                this.classList.add('active');
+            });
+        });
+
+        // 启动自动播放
+        startAutoPlay();
+    </script>
+</body>
+</html>
